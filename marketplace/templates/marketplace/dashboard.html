@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Habesha SRA{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>👋 Welcome to Habesha SRA!</h2>
+    <p>Ethiopia's Premier Freelance Marketplace</p>
+</div>
+
+<div class="card" style="text-align: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+    <div style="font-size: 2rem; margin-bottom: 0.5rem;">💰</div>
+    <div style="font-size: 2rem; font-weight: bold;">{{ wallet.balance }}</div>
+    <div>Connect Balance</div>
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom: 1rem;">🚀 Get Started</h3>
+    <p style="margin-bottom: 1rem;">Choose your path:</p>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div style="border: 2px solid #ddd; padding: 2rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">👨‍💻</div>
+            <h3 style="margin-bottom: 0.5rem;">Freelancer</h3>
+            <p style="color: #666; margin-bottom: 1rem;">Find jobs and earn money with your skills</p>
+            <a href="{% url 'marketplace_home' %}" class="btn btn-primary">Browse Jobs</a>
+        </div>
+        
+        <div style="border: 2px solid #ddd; padding: 2rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">👔</div>
+            <h3 style="margin-bottom: 0.5rem;">Employer</h3>
+            <p style="color: #666; margin-bottom: 1rem;">Post jobs and hire talented freelancers</p>
+            <a href="/admin/jobs/job/add/" class="btn btn-success">Post a Job</a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom: 1rem;">💡 How It Works</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+        <div style="text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">1️⃣</div>
+            <h4>Create Account</h4>
+            <p style="color: #666; font-size: 0.9rem;">Get 10 free connects</p>
+        </div>
+        
+        <div style="text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">2️⃣</div>
+            <h4>Browse Jobs</h4>
+            <p style="color: #666; font-size: 0.9rem;">Find opportunities</p>
+        </div>
+        
+        <div style="text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">3️⃣</div>
+            <h4>Apply with Connects</h4>
+            <p style="color: #666; font-size: 0.9rem;">4-16 connects per job</p>
+        </div>
+        
+        <div style="text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">4️⃣</div>
+            <h4>Get Hired!</h4>
+            <p style="color: #666; font-size: 0.9rem;">Start earning</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

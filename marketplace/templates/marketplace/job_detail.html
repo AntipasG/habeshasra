@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }} - Habesha SRA{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="margin-bottom: 1rem;">
+        <a href="{% url 'marketplace_home' %}" style="color: #667eea; text-decoration: none;">← Back to Jobs</a>
+    </div>
+    
+    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+        <div>
+            <h1 style="margin-bottom: 0.5rem;">{{ job.title }}</h1>
+            <span class="badge badge-{{ job.level }}">{{ job.get_level_display }}</span>
+            <span class="badge" style="background: #17a2b8; color: white;">{{ job.get_status_display }}</span>
+        </div>
+        <div style="text-align: right;">
+            <div style="font-size: 2rem; font-weight: bold; color: #28a745;">{{ job.budget }} ETB</div>
+            <div style="color: #666;">Budget</div>
+        </div>
+    </div>
+    
+    <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid #ddd;">
+    
+    <div style="margin-bottom: 1.5rem;">
+        <h3 style="margin-bottom: 0.5rem;">📋 Job Description</h3>
+        <p style="white-space: pre-line; line-height: 1.8;">{{ job.description }}</p>
+    </div>
+    
+    {% if job.skills_required %}
+    <div style="margin-bottom: 1.5rem;">
+        <h3 style="margin-bottom: 0.5rem;">🛠 Required Skills</h3>
+        <p>{{ job.skills_required }}</p>
+    </div>
+    {% endif %}
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+        <div>
+            <strong>👤 Posted by:</strong><br>
+            {{ job.created_by.username }}
+        </div>
+        {% if job.category %}
+        <div>
+            <strong>📁 Category:</strong><br>
+            {{ job.category }}
+        </div>
+        {% endif %}
+        {% if job.deadline %}
+        <div>
+            <strong>📅 Deadline:</strong><br>
+            {{ job.deadline }}
+        </div>
+        {% endif %}
+        {% if job.estimated_duration %}
+        <div>
+            <strong>⏱ Duration:</strong><br>
+            {{ job.estimated_duration }}
+        </div>
+        {% endif %}
+    </div>
+    
+    <div style="background: #f8f9fa; padding: 1rem; border-radius: 5px; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <strong>👁 Views:</strong> {{ job.views_count }} | 
+                <strong>📝 Applications:</strong> {{ job.applications_count }}
+            </div>
+            <div style="font-size: 1.2rem; font-weight: bold; color: #667eea;">
+                💎 {{ application_cost }} Connects to Apply
+            </div>
+        </div>
+    </div>
+    
+    {% if user.is_authenticated %}
+        {% if user_has_applied %}
+            <div class="message success">
+                <strong>✅ You have already applied to this job!</strong>
+                <br>Status: <span class="badge badge-{{ user_application.status }}">{{ user_application.get_status_display }}</span>
+                <br>Applied on: {{ user_application.applied_at|date:"F d, Y" }}
+                <br><a href="{% url 'my_applications' %}" style="color: #155724;">View your applications →</a>
+            </div>
+        {% elif job.created_by == user %}
+            <div class="message info">
+                <strong>ℹ️ This is your job posting.</strong>
+                You cannot apply to your own job.
+            </div>
+        {% elif not job.is_open %}
+            <div class="message warning">
+                <strong>⚠️ This job is no longer accepting applications.</strong>
+            </div>
+        {% elif not user.is_freelancer %}
+            <div class="message warning">
+                <strong>⚠️ Only freelancers can apply to jobs.</strong>
+                Please update your profile to freelancer mode.
+            </div>
+        {% elif not can_afford %}
+            <div class="message error">
+                <strong>❌ Insufficient Connects!</strong>
+                <br>You need {{ application_cost }} connects but only have {{ user.wallet.balance }} connects.
+                <br><a href="{% url 'my_wallet' %}" style="color: #721c24;">Purchase more connects →</a>
+            </div>
+        {% else %}
+            <form method="POST" action="{% url 'apply_to_job' job.id %}" style="background: #f8f9fa; padding: 2rem; border-radius: 8px;">
+                {% csrf_token %}
+                
+                <h3 style="margin-bottom: 1rem;">📝 Apply to this Job</h3>
+                
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">
+                        Your Cover Letter / Proposal *
+                    </label>
+                    <textarea 
+                        name="cover_letter" 
+                        rows="6" 
+                        required
+                        placeholder="Explain why you're the best fit for this job..."
+                        style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; font-family: inherit;"
+                    ></textarea>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">
+                            Your Proposed Budget (ETB) *
+                        </label>
+                        <input 
+                            type="number" 
+                            name="proposed_budget" 
+                            step="0.01"
+                            required
+                            placeholder="e.g., {{ job.budget }}"
+                            style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px;"
+                        >
+                    </div>
+                    
+                    <div>
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">
+                            Estimated Delivery Time
+                        </label>
+                        <input 
+                            type="text" 
+                            name="estimated_delivery" 
+                            placeholder="e.g., 2 weeks"
+                            style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px;"
+                        >
+                    </div>
+                </div>
+                
+                <div style="background: white; padding: 1rem; border-radius: 5px; margin-bottom: 1rem; border: 2px solid #667eea;">
+                    <strong>💰 Application Cost:</strong> {{ application_cost }} Connects ({{ application_cost|mul:5 }} ETB value)
+                    <br><strong>Your Balance:</strong> {{ user.wallet.balance }} Connects
+                    <br><strong>Balance After:</strong> {{ user.wallet.balance|add:"-"|add:application_cost }} Connects
+                </div>
+                
+                <button type="submit" class="btn btn-success" style="width: 100%; font-size: 1.1rem;">
+                    🚀 Submit Application ({{ application_cost }} Connects)
+                </button>
+            </form>
+        {% endif %}
+    {% else %}
+        <div class="message info">
+            <strong>ℹ️ Please login to apply to this job.</strong>
+            <br><a href="/admin/login/?next={% url 'job_detail' job.id %}" class="btn btn-primary" style="margin-top: 1rem;">Login to Apply</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
